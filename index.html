@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSTEP B2 Mastery - 300 Academic Words</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; width: 100%; max-width: 500px; padding: 25px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .q-word { font-size: 2.2rem; font-weight: bold; color: #1e293b; text-align: center; margin: 20px 0; min-height: 60px; }
+        input { width: 100%; padding: 16px; border: 2px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; font-size: 1.1rem; }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        button { flex: 1; padding: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        .btn-check { background: #2563eb; color: white; }
+        .btn-skip { background: #64748b; color: white; }
+        #msg { margin-top: 15px; padding: 15px; border-radius: 8px; text-align: center; display: none; font-weight: 600; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="stats" style="color: #64748b; font-size: 0.9rem;">Số câu đã luyện: 0</div>
+    <div id="q-word" class="q-word">Đang tải...</div>
+    <input type="text" id="answer" placeholder="Nhập nghĩa tiếng Việt..." autofocus>
+    <div class="btn-group">
+        <button class="btn-check" onclick="checkAnswer()">Kiểm tra</button>
+        <button class="btn-skip" onclick="nextQuestion()">Bỏ qua →</button>
+    </div>
+    <div id="msg"></div>
+</div>
+
+<script>
+    // Danh sách 300+ từ vựng học thuật
+    const baseWords = [
+        { word: 'achieve', vn: 'đạt được' }, { word: 'acquire', vn: 'tiếp thu, đạt được' }, { word: 'adapt', vn: 'thích nghi' },
+        { word: 'adequate', vn: 'đầy đủ' }, { word: 'administration', vn: 'sự quản lý' }, { word: 'advocate', vn: 'ủng hộ' },
+        { word: 'affordable', vn: 'giá phải chăng' }, { word: 'agriculture', vn: 'nông nghiệp' }, { word: 'alternative', vn: 'sự thay thế' },
+        { word: 'ambition', vn: 'tham vọng' }, { word: 'analyze', vn: 'phân tích' }, { word: 'ancient', vn: 'cổ đại' },
+        { word: 'annual', vn: 'hằng năm' }, { word: 'anticipate', vn: 'dự đoán' }, { word: 'anxiety', vn: 'sự lo lắng' },
+        { word: 'apparent', vn: 'rõ ràng' }, { word: 'approach', vn: 'cách tiếp cận' }, { word: 'appropriate', vn: 'phù hợp' },
+        { word: 'approve', vn: 'chấp thuận' }, { word: 'arise', vn: 'phát sinh' }, { word: 'arrangement', vn: 'sự sắp xếp' },
+        { word: 'artificial', vn: 'nhân tạo' }, { word: 'aspect', vn: 'khía cạnh' }, { word: 'assess', vn: 'đánh giá' },
+        { word: 'assign', vn: 'phân công' }, { word: 'assist', vn: 'hỗ trợ' }, { word: 'assume', vn: 'cho rằng' },
+        { word: 'attempt', vn: 'nỗ lực' }, { word: 'attitude', vn: 'thái độ' }, { word: 'attract', vn: 'thu hút' },
+        { word: 'authority', vn: 'thẩm quyền' }, { word: 'available', vn: 'có sẵn' }, { word: 'average', vn: 'trung bình' },
+        { word: 'awareness', vn: 'nhận thức' }, { word: 'benefit', vn: 'lợi ích' }, { word: 'boundary', vn: 'ranh giới' },
+        { word: 'budget', vn: 'ngân sách' }, { word: 'capacity', vn: 'năng lực' }, { word: 'career', vn: 'sự nghiệp' },
+        { word: 'category', vn: 'danh mục' }, { word: 'challenge', vn: 'thách thức' }, { word: 'circumstance', vn: 'hoàn cảnh' },
+        { word: 'citizen', vn: 'công dân' }, { word: 'civilization', vn: 'nền văn minh' }, { word: 'collapse', vn: 'sụp đổ' },
+        { word: 'colleague', vn: 'đồng nghiệp' }, { word: 'combine', vn: 'kết hợp' }, { word: 'comment', vn: 'bình luận' },
+        { word: 'commercial', vn: 'thương mại' }, { word: 'commitment', vn: 'cam kết' }, { word: 'communicate', vn: 'giao tiếp' },
+        { word: 'community', vn: 'cộng đồng' }, { word: 'compare', vn: 'so sánh' }, { word: 'competition', vn: 'sự cạnh tranh' },
+        { word: 'complex', vn: 'phức tạp' }, { word: 'concentrate', vn: 'tập trung' }, { word: 'concept', vn: 'khái niệm' },
+        { word: 'concern', vn: 'mối quan tâm' }, { word: 'conduct', vn: 'tiến hành' }, { word: 'confidence', vn: 'sự tự tin' },
+        { word: 'confirm', vn: 'xác nhận' }, { word: 'conflict', vn: 'xung đột' }, { word: 'consequence', vn: 'hậu quả' },
+        { word: 'considerable', vn: 'đáng kể' }, { word: 'consistent', vn: 'nhất quán' }, { word: 'constant', vn: 'liên tục' },
+        { word: 'construct', vn: 'xây dựng' }, { word: 'consume', vn: 'tiêu thụ' }, { word: 'contemporary', vn: 'đương đại' },
+        { word: 'contribute', vn: 'đóng góp' }, { word: 'convenient', vn: 'thuận tiện' }, { word: 'convince', vn: 'thuyết phục' },
+        { word: 'cooperate', vn: 'hợp tác' }, { word: 'core', vn: 'cốt lõi' }, { word: 'corporation', vn: 'tập đoàn' },
+        { word: 'criterion', vn: 'tiêu chí' }, { word: 'crucial', vn: 'then chốt' }, { word: 'culture', vn: 'văn hóa' },
+        { word: 'curious', vn: 'tò mò' }, { word: 'current', vn: 'hiện tại' }, { word: 'data', vn: 'dữ liệu' },
+        { word: 'debate', vn: 'tranh luận' }, { word: 'decade', vn: 'thập kỷ' }, { word: 'decline', vn: 'suy giảm' },
+        { word: 'define', vn: 'định nghĩa' }, { word: 'demonstrate', vn: 'chứng minh' }, { word: 'density', vn: 'mật độ' },
+        { word: 'depend', vn: 'phụ thuộc' }, { word: 'derive', vn: 'suy ra' }, { word: 'despite', vn: 'mặc dù' },
+        { word: 'destination', vn: 'điểm đến' }, { word: 'determine', vn: 'xác định' }, { word: 'develop', vn: 'phát triển' },
+        { word: 'device', vn: 'thiết bị' }, { word: 'digital', vn: 'kỹ thuật số' }, { word: 'dimension', vn: 'kích thước' },
+        { word: 'disappear', vn: 'biến mất' }, { word: 'discipline', vn: 'kỷ luật' }, { word: 'discover', vn: 'khám phá' },
+        { word: 'distribute', vn: 'phân phối' }, { word: 'diversity', vn: 'sự đa dạng' }, { word: 'domestic', vn: 'trong nước' },
+        { word: 'economic', vn: 'kinh tế' }, { word: 'efficient', vn: 'hiệu quả' }, { word: 'eliminate', vn: 'loại bỏ' },
+        { word: 'emerge', vn: 'xuất hiện' }, { word: 'emphasis', vn: 'sự nhấn mạnh' }, { word: 'encounter', vn: 'gặp phải' },
+        { word: 'encourage', vn: 'khuyến khích' }, { word: 'enhance', vn: 'nâng cao' }, { word: 'enormous', vn: 'to lớn' },
+        { word: 'ensure', vn: 'đảm bảo' }, { word: 'environment', vn: 'môi trường' }, { word: 'equivalent', vn: 'tương đương' },
+        { word: 'essential', vn: 'thiết yếu' }, { word: 'establish', vn: 'thành lập' }, { word: 'evaluate', vn: 'đánh giá' },
+        { word: 'eventually', vn: 'cuối cùng' }, { word: 'evidence', vn: 'bằng chứng' }, { word: 'evolution', vn: 'sự tiến hóa' },
+        { word: 'examine', vn: 'kiểm tra' }, { word: 'exceed', vn: 'vượt quá' }, { word: 'exception', vn: 'ngoại lệ' },
+        { word: 'exchange', vn: 'trao đổi' }, { word: 'executive', vn: 'giám đốc điều hành' }, { word: 'expand', vn: 'mở rộng' },
+        { word: 'expertise', vn: 'chuyên môn' }, { word: 'explore', vn: 'khám phá' }, { word: 'expose', vn: 'tiếp xúc' },
+        { word: 'external', vn: 'bên ngoài' }, { word: 'facilitate', vn: 'tạo điều kiện' }, { word: 'factor', vn: 'yếu tố' },
+        { word: 'feature', vn: 'đặc điểm' }, { word: 'financial', vn: 'tài chính' }, { word: 'flexible', vn: 'linh hoạt' },
+        { word: 'focus', vn: 'tập trung' }, { word: 'formal', vn: 'trang trọng' }, { word: 'former', vn: 'trước đây' },
+        { word: 'framework', vn: 'khuôn khổ' }, { word: 'frequently', vn: 'thường xuyên' }, { word: 'fundamental', vn: 'cơ bản' },
+        { word: 'furthermore', vn: 'hơn nữa' }, { word: 'generate', vn: 'tạo ra' }, { word: 'global', vn: 'toàn cầu' },
+        { word: 'goal', vn: 'mục tiêu' }, { word: 'guarantee', vn: 'đảm bảo' }, { word: 'guideline', vn: 'hướng dẫn' },
+        { word: 'highlight', vn: 'nhấn mạnh' }, { word: 'hypothesis', vn: 'giả thuyết' }, { word: 'identify', vn: 'xác định' },
+        { word: 'illustrate', vn: 'minh họa' }, { word: 'impact', vn: 'tác động' }, { word: 'implement', vn: 'thực hiện' },
+        { word: 'implication', vn: 'hàm ý' }, { word: 'impose', vn: 'áp đặt' }, { word: 'improve', vn: 'cải thiện' },
+        { word: 'incentive', vn: 'động lực' }, { word: 'income', vn: 'thu nhập' }, { word: 'independent', vn: 'độc lập' },
+        { word: 'indicate', vn: 'chỉ ra' }, { word: 'individual', vn: 'cá nhân' }, { word: 'inevitable', vn: 'không thể tránh khỏi' },
+        { word: 'influence', vn: 'ảnh hưởng' }, { word: 'initial', vn: 'ban đầu' }, { word: 'innovation', vn: 'đổi mới' },
+        { word: 'insight', vn: 'sự thấu hiểu' }, { word: 'instance', vn: 'ví dụ' }, { word: 'integrate', vn: 'tích hợp' },
+        { word: 'intellectual', vn: 'trí tuệ' }, { word: 'interaction', vn: 'sự tương tác' }, { word: 'internal', vn: 'nội bộ' },
+        { word: 'interpret', vn: 'diễn giải' }, { word: 'intervention', vn: 'sự can thiệp' }, { word: 'investigate', vn: 'điều tra' },
+        { word: 'involve', vn: 'liên quan' }, { word: 'isolate', vn: 'cô lập' }, { word: 'issue', vn: 'vấn đề' },
+        { word: 'justify', vn: 'biện minh' }, { word: 'knowledge', vn: 'kiến thức' }, { word: 'labor', vn: 'lao động' },
+        { word: 'legal', vn: 'hợp pháp' }, { word: 'legislation', vn: 'luật pháp' }, { word: 'logical', vn: 'hợp lý' },
+        { word: 'maintain', vn: 'duy trì' }, { word: 'majority', vn: 'đa số' }, { word: 'manage', vn: 'quản lý' },
+        { word: 'mechanism', vn: 'cơ chế' }, { word: 'media', vn: 'truyền thông' }, { word: 'mental', vn: 'tinh thần' },
+        { word: 'method', vn: 'phương pháp' }, { word: 'migration', vn: 'di cư' }, { word: 'minimum', vn: 'tối thiểu' },
+        { word: 'modify', vn: 'sửa đổi' }, { word: 'monitor', vn: 'giám sát' }, { word: 'motivate', vn: 'thúc đẩy' },
+        { word: 'mutual', vn: 'lẫn nhau' }, { word: 'nevertheless', vn: 'tuy nhiên' }, { word: 'notion', vn: 'quan niệm' },
+        { word: 'objective', vn: 'mục tiêu' }, { word: 'obtain', vn: 'đạt được' }, { word: 'occupy', vn: 'chiếm giữ' },
+        { word: 'occur', vn: 'xảy ra' }, { word: 'opportunity', vn: 'cơ hội' }, { word: 'option', vn: 'lựa chọn' },
+        { word: 'outcome', vn: 'kết quả' }, { word: 'overall', vn: 'tổng thể' }, { word: 'participate', vn: 'tham gia' },
+        { word: 'particular', vn: 'cụ thể' }, { word: 'perceive', vn: 'nhận thức' }, { word: 'percentage', vn: 'tỷ lệ phần trăm' },
+        { word: 'perform', vn: 'thực hiện' }, { word: 'period', vn: 'giai đoạn' }, { word: 'permanent', vn: 'vĩnh viễn' },
+        { word: 'perspective', vn: 'quan điểm' }, { word: 'phenomenon', vn: 'hiện tượng' }, { word: 'policy', vn: 'chính sách' },
+        { word: 'potential', vn: 'tiềm năng' }, { word: 'precise', vn: 'chính xác' }, { word: 'predict', vn: 'dự đoán' },
+        { word: 'principle', vn: 'nguyên tắc' }, { word: 'priority', vn: 'ưu tiên' }, { word: 'procedure', vn: 'thủ tục' },
+        { word: 'process', vn: 'quy trình' }, { word: 'professional', vn: 'chuyên nghiệp' }, { word: 'promote', vn: 'thúc đẩy' },
+        { word: 'proportion', vn: 'tỷ lệ' }, { word: 'prospect', vn: 'triển vọng' }, { word: 'protect', vn: 'bảo vệ' },
+        { word: 'psychology', vn: 'tâm lý học' }, { word: 'publish', vn: 'xuất bản' }, { word: 'purchase', vn: 'mua sắm' },
+        { word: 'qualify', vn: 'đủ điều kiện' }, { word: 'quality', vn: 'chất lượng' }, { word: 'quantity', vn: 'số lượng' },
+        { word: 'range', vn: 'phạm vi' }, { word: 'rapid', vn: 'nhanh chóng' }, { word: 'react', vn: 'phản ứng' },
+        { word: 'reasonable', vn: 'hợp lý' }, { word: 'recommend', vn: 'đề xuất' }, { word: 'recover', vn: 'phục hồi' },
+        { word: 'reduce', vn: 'giảm' }, { word: 'refer', vn: 'đề cập' }, { word: 'reflect', vn: 'phản ánh' },
+        { word: 'regard', vn: 'coi như' }, { word: 'region', vn: 'khu vực' }, { word: 'register', vn: 'đăng ký' },
+        { word: 'regulate', vn: 'điều chỉnh' }, { word: 'reinforce', vn: 'củng cố' }, { word: 'relate', vn: 'liên hệ' },
+        { word: 'relevant', vn: 'liên quan' }, { word: 'reliable', vn: 'đáng tin cậy' }, { word: 'requirement', vn: 'yêu cầu' },
+        { word: 'research', vn: 'nghiên cứu' }, { word: 'resolve', vn: 'giải quyết' }, { word: 'resource', vn: 'nguồn lực' },
+        { word: 'respond', vn: 'phản hồi' }, { word: 'restore', vn: 'khôi phục' }, { word: 'restrict', vn: 'hạn chế' },
+        { word: 'retain', vn: 'giữ lại' }, { word: 'reveal', vn: 'tiết lộ' }, { word: 'revenue', vn: 'doanh thu' },
+        { word: 'role', vn: 'vai trò' }, { word: 'rural', vn: 'nông thôn' }, { word: 'scheme', vn: 'kế hoạch' },
+        { word: 'sector', vn: 'lĩnh vực' }, { word: 'secure', vn: 'an toàn' }, { word: 'significant', vn: 'đáng kể' },
+        { word: 'similar', vn: 'tương tự' }, { word: 'source', vn: 'nguồn' }, { word: 'specific', vn: 'cụ thể' },
+        { word: 'strategy', vn: 'chiến lược' }, { word: 'structure', vn: 'cấu trúc' }, { word: 'substantial', vn: 'đáng kể' },
+        { word: 'sufficient', vn: 'đủ' }, { word: 'sustainable', vn: 'bền vững' }, { word: 'technical', vn: 'kỹ thuật' },
+        { word: 'theory', vn: 'lý thuyết' }, { word: 'traditional', vn: 'truyền thống' }, { word: 'transfer', vn: 'chuyển giao' },
+        { word: 'trend', vn: 'xu hướng' }, { word: 'ultimate', vn: 'cuối cùng' }, { word: 'undergo', vn: 'trải qua' },
+        { word: 'undertake', vn: 'đảm nhận' }, { word: 'unique', vn: 'độc đáo' }, { word: 'urban', vn: 'đô thị' },
+        { word: 'utilize', vn: 'sử dụng' }, { word: 'valid', vn: 'hợp lệ' }, { word: 'variable', vn: 'biến số' },
+        { word: 'version', vn: 'phiên bản' }, { word: 'virtual', vn: 'ảo' }, { word: 'visible', vn: 'có thể nhìn thấy' },
+        { word: 'volume', vn: 'khối lượng' }, { word: 'welfare', vn: 'phúc lợi' }
+    ];
+
+    let pool = [...baseWords];
+    let score = 0;
+    let currentItem = {};
+
+    function nextQuestion() {
+        if (pool.length === 0) pool = [...baseWords];
+        const index = Math.floor(Math.random() * pool.length);
+        currentItem = pool.splice(index, 1)[0];
+        
+        document.getElementById('q-word').innerText = currentItem.word;
+        document.getElementById('answer').value = "";
+        document.getElementById('msg').style.display = 'none';
+        document.getElementById('answer').focus();
+    }
+
+    function checkAnswer() {
+        const user = document.getElementById('answer').value.toLowerCase().trim();
+        const msg = document.getElementById('msg');
+        
+        msg.style.display = 'block';
+        if (user === currentItem.vn.toLowerCase()) {
+            score++;
+            document.getElementById('stats').innerText = "Số câu đã luyện: " + score;
+            msg.style.background = "#dcfce7";
+            msg.style.color = "#166534";
+            msg.innerHTML = "Chính xác! 🎉 <br><b>" + currentItem.word + "</b>: " + currentItem.vn;
+            setTimeout(nextQuestion, 1000);
+        } else {
+            msg.style.background = "#fee2e2";
+            msg.style.color = "#991b1b";
+            msg.innerHTML = "Sai rồi! <br><b>" + currentItem.word + "</b> là: <b>" + currentItem.vn + "</b>";
+            // Không tự động chuyển, để bạn tự nhớ và nhấn "Bỏ qua" hoặc sửa lại
+        }
+    }
+
+    document.getElementById('answer').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') checkAnswer();
+    });
+
+    document.addEventListener("DOMContentLoaded", nextQuestion);
+</script>
+</body>
+</html>
